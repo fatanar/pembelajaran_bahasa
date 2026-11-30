@@ -177,3 +177,4 @@ npm run dev
 Tersedia akun demo di halaman `/login`:
 - **Akun Murid**: `user@nihongo.com` / `user123`
 - **Akun Administrator**: `admin@nihongo.com` / `admin123`
+# pembelajaran_bahasa

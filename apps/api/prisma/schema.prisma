@@ -1,0 +1,292 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  name      String
+  role      Role     @default(USER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  progress  UserProgress[]
+  lessonHistory LessonHistory[]
+  categories    Category[]
+  japaneseNotes JapaneseNote[]
+  practiceLogs  PracticeLog[]
+  passwordResetTokens PasswordResetToken[]
+}
+
+model PasswordResetToken {
+  id        Int      @id @default(autoincrement())
+  email     String
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [email], references: [email], onDelete: Cascade)
+
+  @@index([email])
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model Chapter {
+  id          Int      @id @default(autoincrement())
+  number      Int      @unique
+  title       String
+  titleJa     String
+  description String   @db.Text
+  imageUrl    String?
+  orderIndex  Int
+  isPublished Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  lessons     Lesson[]
+  vocabulary  Vocabulary[]
+  grammar     GrammarPoint[]
+  userProgress UserProgress[]
+}
+
+model Lesson {
+  id          Int        @id @default(autoincrement())
+  chapterId   Int
+  chapter     Chapter    @relation(fields: [chapterId], references: [id])
+  title       String
+  type        LessonType
+  orderIndex  Int
+  content     String     @db.LongText
+  xpReward    Int        @default(10)
+  isPublished Boolean    @default(false)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  exercises   Exercise[]
+  history     LessonHistory[]
+}
+
+enum LessonType {
+  VOCABULARY
+  GRAMMAR
+  READING
+  LISTENING
+  KANJI
+  CONVERSATION
+}
+
+model Exercise {
+  id           Int          @id @default(autoincrement())
+  lessonId     Int
+  lesson       Lesson       @relation(fields: [lessonId], references: [id])
+  type         ExerciseType
+  question     String       @db.Text
+  questionJa   String?      @db.Text
+  options      String       @db.LongText
+  correctAnswer String      @db.Text
+  explanation  String?      @db.Text
+  orderIndex   Int
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+}
+
+enum ExerciseType {
+  MULTIPLE_CHOICE
+  FILL_BLANK
+  TRANSLATION
+  MATCHING
+  TRUE_FALSE
+}
+
+model Vocabulary {
+  id          Int      @id @default(autoincrement())
+  chapterId   Int
+  chapter     Chapter  @relation(fields: [chapterId], references: [id])
+  word        String
+  reading     String
+  meaning     String
+  example     String?  @db.Text
+  exampleMeaning String? @db.Text
+  imageUrl    String?
+  audioUrl    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model GrammarPoint {
+  id          Int      @id @default(autoincrement())
+  chapterId   Int
+  chapter     Chapter  @relation(fields: [chapterId], references: [id])
+  pattern     String
+  explanation String   @db.Text
+  examples    String   @db.LongText
+  orderIndex  Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model UserProgress {
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  user        User     @relation(fields: [userId], references: [id])
+  chapterId   Int
+  chapter     Chapter  @relation(fields: [chapterId], references: [id])
+  isCompleted Boolean  @default(false)
+  xpEarned    Int      @default(0)
+  percentage  Float    @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  @@unique([userId, chapterId])
+}
+
+model LessonHistory {
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  user        User     @relation(fields: [userId], references: [id])
+  lessonId    Int
+  lesson      Lesson   @relation(fields: [lessonId], references: [id])
+  score       Int      @default(0)
+  maxScore    Int      @default(0)
+  isCompleted Boolean  @default(false)
+  completedAt DateTime?
+  createdAt   DateTime @default(now())
+  @@unique([userId, lessonId])
+}
+
+model Category {
+  id        Int            @id @default(autoincrement())
+  userId    Int
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  color     String?        @default("#10b981")
+  icon      String?        @default("folder")
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  notes     JapaneseNote[]
+
+  @@unique([userId, name])
+}
+
+enum NoteType {
+  ANKI
+  NOTE
+}
+
+model JapaneseNote {
+  id             Int       @id @default(autoincrement())
+  userId         Int
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categoryId     Int?
+  category       Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  type           NoteType  @default(ANKI)
+  title          String?
+  japanese       String    @db.Text
+  reading        String?
+  indonesian     String    @db.Text
+  notes          String?   @db.Text
+  imageUrl       String?   @db.LongText
+  tags           String?
+  
+  reviewCount    Int       @default(0)
+  difficulty     Int       @default(1)
+  lastReviewedAt DateTime?
+  nextReviewAt   DateTime?
+
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}
+
+model PracticeLog {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category  String?
+  mode      String
+  score     Int      @default(0)
+  total     Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+enum MaterialType {
+  KOTOBA
+  BUNPO
+}
+
+model StudyCategory {
+  id          Int           @id @default(autoincrement())
+  name        String
+  type        MaterialType
+  description String?       @db.Text
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  kotobaItems AdminKotoba[]
+  bunpoItems  AdminBunpo[]
+
+  @@unique([name, type])
+}
+
+model AdminKotoba {
+  id         Int           @id @default(autoincrement())
+  categoryId Int
+  category   StudyCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  japanese   String
+  reading    String?
+  meaning    String
+  exampleJa  String?       @db.Text
+  exampleId  String?       @db.Text
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+}
+
+model AdminBunpo {
+  id             Int           @id @default(autoincrement())
+  categoryId     Int
+  category       StudyCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  pattern        String
+  explanation    String        @db.Text
+  exampleJa      String        @db.Text
+  exampleReading String?       @db.Text
+  exampleId      String        @db.Text
+  particles      String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+}
+
+model AdminSoalFile {
+  id          Int             @id @default(autoincrement())
+  title       String
+  babNumber   Int             @default(1)
+  type        MaterialType
+  sourceCatId Int?
+  description String?         @db.Text
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  questions   AdminSoalItem[]
+
+  @@unique([babNumber, type, title])
+}
+
+model AdminSoalItem {
+  id                 Int           @id @default(autoincrement())
+  soalFileId         Int
+  soalFile           AdminSoalFile @relation(fields: [soalFileId], references: [id], onDelete: Cascade)
+  soalType           String
+  question           String        @db.Text
+  passage            String?       @db.Text
+  passageTranslation String?       @db.Text
+  sentenceTemplate   String?       @db.Text
+  tiles              String?       @db.LongText
+  options            String?       @db.LongText
+  correctAnswer      String        @db.Text
+  reading            String?       @db.Text
+  explanation        String        @db.Text
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+}

@@ -1,0 +1,20 @@
+/** @type {import('next').NextConfig} */
+const backendUrl = process.env.BACKEND_URL || 'http://localhost:5000';
+
+const nextConfig = {
+  reactStrictMode: true,
+  transpilePackages: [],
+  images: {
+    domains: ['images.unsplash.com', 'drive.google.com'],
+  },
+  async rewrites() {
+    return [
+      {
+        source: '/api/:path*',
+        destination: `${backendUrl}/api/:path*`,
+      },
+    ];
+  },
+};
+
+module.exports = nextConfig;

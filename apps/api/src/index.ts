@@ -8,19 +8,12 @@ if (!process.env.VERCEL) {
   const startServer = async () => {
     try {
       const server = app.listen(config.port, () => {
-        console.log(`===============================================`);
-        console.log(`🌸 Nihongo Learning API Server Started!`);
-        console.log(`📡 URL: http://localhost:${config.port}`);
-        console.log(`🔧 Mode: ${config.nodeEnv}`);
-        console.log(`🛡️  CORS: ${config.frontendUrl}`);
-        console.log(`===============================================`);
+        console.log(`Server running on http://localhost:${config.port}`);
       });
 
       const shutdown = async () => {
-        console.log('\nShutting down server gracefully...');
         server.close(async () => {
           await prisma.$disconnect();
-          console.log('Database connection closed.');
           process.exit(0);
         });
       };

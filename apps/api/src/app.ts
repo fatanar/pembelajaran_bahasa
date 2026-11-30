@@ -1,6 +1,5 @@
 import express, { Application, Request, Response } from 'express';
 import cors from 'cors';
-import config from './config';
 import apiRouter from './routers';
 import { errorHandler } from './lib/errorHandler';
 
@@ -18,13 +17,11 @@ export const createApp = (): Application => {
     allowedHeaders: ['Content-Type', 'Authorization'],
   };
 
-  // Middleware
   app.use(cors(corsOptions));
   app.options('*', cors(corsOptions));
   app.use(express.json());
   app.use(express.urlencoded({ extended: true }));
 
-  // Health check route
   app.get('/health', (req: Request, res: Response) => {
     res.json({
       status: 'ok',
@@ -33,10 +30,7 @@ export const createApp = (): Application => {
     });
   });
 
-  // API Routes
   app.use('/api', apiRouter);
-
-  // Global Error Handler
   app.use(errorHandler);
 
   return app;

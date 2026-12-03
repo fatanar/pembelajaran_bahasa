@@ -1,10 +1,10 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../hooks/useAuth';
 import AdminSidebar from '../../components/layout/AdminSidebar';
-import { LogOut } from 'lucide-react';
+import { LogOut, Menu, X } from 'lucide-react';
 
 export default function AdminLayout({
   children,
@@ -13,6 +13,7 @@ export default function AdminLayout({
 }) {
   const router = useRouter();
   const { user, isAdmin, isLoading, logout } = useAuth();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     if (!isLoading) {
@@ -36,15 +37,47 @@ export default function AdminLayout({
   }
 
   return (
-    <div className="min-h-screen bg-slate-100 flex">
-      {/* Dark Sidebar */}
-      <AdminSidebar />
+    <div className="min-h-screen bg-slate-100 flex overflow-x-hidden">
+      {/* Desktop Dark Sidebar */}
+      <div className="hidden md:block">
+        <AdminSidebar />
+      </div>
+
+      {/* Mobile Admin Drawer */}
+      {mobileMenuOpen && (
+        <div className="fixed inset-0 z-50 md:hidden flex">
+          <div
+            className="fixed inset-0 bg-black/50"
+            onClick={() => setMobileMenuOpen(false)}
+          />
+          <div className="relative z-10 h-full overflow-y-auto bg-slate-900">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(false)}
+              className="absolute top-3 right-3 p-2 text-slate-300 hover:text-white rounded-lg"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <div onClick={() => setMobileMenuOpen(false)}>
+              <AdminSidebar />
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Main Content Container */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Navbar */}
-        <header className="h-16 bg-white border-b border-gray-200 px-6 flex items-center justify-between sticky top-0 z-30 shadow-sm">
+        <header className="h-16 bg-white border-b border-gray-200 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30 shadow-sm">
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              className="md:hidden p-2 rounded-xl text-gray-600 hover:bg-gray-100"
+              aria-label="Buka Menu Admin"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
             <span className="text-xs font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">
               Admin Mode
             </span>

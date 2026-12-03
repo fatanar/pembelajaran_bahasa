@@ -3,10 +3,10 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { BookOpen, Map, Award, BookA, Shield, Sparkles } from 'lucide-react';
+import { BookOpen, Map, BookA, Shield, Sparkles } from 'lucide-react';
 import { useAuth } from '../../hooks/useAuth';
 
-export const Sidebar = () => {
+export const Sidebar = ({ onNavigate }: { onNavigate?: () => void }) => {
   const pathname = usePathname();
   const { isAdmin } = useAuth();
 
@@ -14,7 +14,6 @@ export const Sidebar = () => {
     { href: '/soal', label: 'Soal Kotoba & Bunpo', icon: Sparkles },
     { href: '/dashboard', label: 'Belajar Minna', icon: BookOpen },
     { href: '/chapters', label: 'Peta Bab', icon: Map },
-    { href: '/progress', label: 'Kemajuan', icon: Award },
   ];
 
   return (
@@ -27,6 +26,7 @@ export const Sidebar = () => {
             <Link
               key={link.href}
               href={link.href}
+              onClick={onNavigate}
               className={`flex items-center gap-3.5 px-4 py-3 rounded-2xl font-bold uppercase tracking-wider text-xs transition-all duration-150 ${
                 isActive
                   ? 'bg-emerald-50 text-[#58cc02] border-2 border-emerald-300 shadow-sm'

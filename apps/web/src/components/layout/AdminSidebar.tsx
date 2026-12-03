@@ -17,7 +17,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 
-export const AdminSidebar = () => {
+export const AdminSidebar = ({ onNavigate }: { onNavigate?: () => void }) => {
   const pathname = usePathname();
   const [showLegacy, setShowLegacy] = useState(false);
 

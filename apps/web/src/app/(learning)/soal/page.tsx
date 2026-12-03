@@ -283,12 +283,12 @@ export default function SoalPage() {
     return (
       <div className="max-w-3xl mx-auto space-y-6 pb-16">
         <div>
-          <h1 className="text-3xl font-black text-gray-900 flex items-center gap-2.5">
-            <Sparkles className="w-8 h-8 text-purple-600" />
+          <h1 className="text-2xl sm:text-3xl font-black text-gray-900 flex items-center gap-2.5">
+            <Sparkles className="w-7 h-7 sm:w-8 sm:h-8 text-purple-600 shrink-0" />
             <span>Latihan Soal Kotoba & Bunpo</span>
           </h1>
           <p className="text-sm font-semibold text-gray-500 mt-1">
-            Setiap 1 materi menghasilkan <strong>3 jenis soal</strong> (total soal otomatis menyesuaikan jumlah materi pada bab).
+            Pilih jenis latihan dan bab Minna no Nihongo yang ingin dikerjakan.
           </p>
         </div>
 
@@ -396,7 +396,7 @@ export default function SoalPage() {
                       <p className="text-xs text-gray-500 font-semibold mt-0.5">
                         {file._count?.questions
                           ? `${file._count.questions} soal tersedia`
-                          : 'Otomatis N materi × 3 soal'}
+                          : 'Siap dikerjakan'}
                       </p>
                     </div>
                     {isSelected && <CheckCircle2 className="w-5 h-5 text-purple-600 shrink-0" />}
@@ -415,11 +415,11 @@ export default function SoalPage() {
           </Button>
         </div>
 
-        {/* 3. Generate Langsung dari Kategori Materi (N Materi × 3 Jenis) */}
+        {/* 3. Generate Langsung dari Kategori Materi */}
         {materialCategories.length > 0 && (
-          <div className="bg-white rounded-3xl border-2 border-gray-200 p-6 shadow-sm space-y-3">
+          <div className="bg-white rounded-3xl border-2 border-gray-200 p-4 sm:p-6 shadow-sm space-y-3">
             <h3 className="text-sm font-black text-gray-900">
-              Latihan Langsung dari Daftar Materi (N Materi × 3 Jenis Soal)
+              Latihan Langsung dari Daftar Materi
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {materialCategories.map((cat) => (
@@ -428,15 +428,15 @@ export default function SoalPage() {
                   type="button"
                   disabled={isStartingQuiz}
                   onClick={() => handleQuickAiFromMaterial(cat.id, cat.name)}
-                  className="p-3.5 rounded-2xl border-2 border-gray-200 hover:border-purple-400 hover:bg-purple-50/40 text-left transition flex items-center justify-between"
+                  className="p-3.5 rounded-2xl border-2 border-gray-200 hover:border-purple-400 hover:bg-purple-50/40 text-left transition flex items-center justify-between gap-2"
                 >
-                  <div>
-                    <p className="font-black text-sm text-gray-900">{cat.name}</p>
+                  <div className="min-w-0">
+                    <p className="font-black text-sm text-gray-900 truncate">{cat.name}</p>
                     <p className="text-xs text-gray-500 font-semibold">
-                      3 soal per item materi
+                      Mulai latihan soal
                     </p>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-purple-600" />
+                  <ArrowRight className="w-4 h-4 text-purple-600 shrink-0" />
                 </button>
               ))}
             </div>

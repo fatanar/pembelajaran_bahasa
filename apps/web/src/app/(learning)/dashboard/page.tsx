@@ -8,12 +8,12 @@ import { useAuth } from '../../../hooks/useAuth';
 import { useProgress } from '../../../hooks/useProgress';
 import ChapterCard from '../../../components/learning/ChapterCard';
 import KanaChart from '../../../components/learning/KanaChart';
-import { Zap, Flame, Award, BookOpen, ExternalLink, ArrowRight } from 'lucide-react';
+import { BookOpen, ExternalLink, ArrowRight } from 'lucide-react';
 import Button from '../../../components/ui/Button';
 
 export default function DashboardPage() {
   const { user } = useAuth();
-  const { totalXp, completedChapters, chaptersProgress } = useProgress();
+  const { chaptersProgress } = useProgress();
   const [chapters, setChapters] = useState<Chapter[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<'chapters' | 'kana'>('chapters');
@@ -64,39 +64,6 @@ export default function DashboardPage() {
         {/* Decorative badge */}
         <div className="absolute right-4 bottom-2 text-8xl opacity-20 pointer-events-none select-none">
           🇯🇵
-        </div>
-      </div>
-
-      {/* Gamification Stats Bar */}
-      <div className="grid grid-cols-3 gap-3 sm:gap-4">
-        <div className="bg-white rounded-3xl border-2 border-gray-200 p-4 sm:p-5 flex items-center gap-3 shadow-sm">
-          <div className="w-12 h-12 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center shrink-0">
-            <Flame className="w-6 h-6 fill-orange-500" />
-          </div>
-          <div>
-            <span className="text-xs font-bold text-gray-400 uppercase">Rentetan Hari</span>
-            <p className="text-xl sm:text-2xl font-black text-gray-800">3 Hari</p>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-3xl border-2 border-gray-200 p-4 sm:p-5 flex items-center gap-3 shadow-sm">
-          <div className="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
-            <Zap className="w-6 h-6 fill-amber-500" />
-          </div>
-          <div>
-            <span className="text-xs font-bold text-gray-400 uppercase">Total XP</span>
-            <p className="text-xl sm:text-2xl font-black text-gray-800">{totalXp || 240} XP</p>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-3xl border-2 border-gray-200 p-4 sm:p-5 flex items-center gap-3 shadow-sm">
-          <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
-            <Award className="w-6 h-6" />
-          </div>
-          <div>
-            <span className="text-xs font-bold text-gray-400 uppercase">Bab Selesai</span>
-            <p className="text-xl sm:text-2xl font-black text-gray-800">{completedChapters} Bab</p>
-          </div>
         </div>
       </div>
 

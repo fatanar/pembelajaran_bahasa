@@ -128,29 +128,25 @@ export class SoalFileService {
       count: params.count,
     });
 
-    const createdItems = [];
-    for (const q of generated.questions) {
-      const created = await prisma.adminSoalItem.create({
-        data: {
-          soalFileId,
-          soalType: q.type,
-          question: q.question,
-          passage: q.passage || null,
-          passageTranslation: q.passageTranslation || null,
-          sentenceTemplate: q.sentenceTemplate || null,
-          tiles: q.tiles ? JSON.stringify(q.tiles) : null,
-          options: q.options ? JSON.stringify(q.options) : null,
-          correctAnswer: q.correctAnswer,
-          reading: q.reading || null,
-          explanation: q.explanation,
-        },
-      });
-      createdItems.push(created);
-    }
+    const result = await prisma.adminSoalItem.createMany({
+      data: generated.questions.map((q) => ({
+        soalFileId,
+        soalType: q.type,
+        question: q.question,
+        passage: q.passage || null,
+        passageTranslation: q.passageTranslation || null,
+        sentenceTemplate: q.sentenceTemplate || null,
+        tiles: q.tiles ? JSON.stringify(q.tiles) : null,
+        options: q.options ? JSON.stringify(q.options) : null,
+        correctAnswer: q.correctAnswer,
+        reading: q.reading || null,
+        explanation: q.explanation,
+      })),
+    });
 
     return {
       source: generated.source,
-      savedCount: createdItems.length,
+      savedCount: result.count,
     };
   }
 

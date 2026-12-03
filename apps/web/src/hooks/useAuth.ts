@@ -8,22 +8,30 @@ import { useAppDispatch, useAppSelector } from '../hooks';
 import { setUser, logout, setCredentials, User } from '../redux/slices/authSlice';
 import toast from 'react-hot-toast';
 
+// Deduplicate concurrent /auth/me requests across Navbar, Sidebar, and pages
+let pendingMeRequest: Promise<any> | null = null;
+
 export function useAuth() {
   const router = useRouter();
   const dispatch = useAppDispatch();
   const { user, isAuthenticated, isLoading } = useAppSelector((state) => state.auth);
-  const [checkingAuth, setCheckingAuth] = useState(true);
+  const [checkingAuth, setCheckingAuth] = useState(!user);
 
   useEffect(() => {
     const fetchUser = async () => {
       const token = Cookies.get('token');
-      if (!token) {
+      if (!token || user) {
         setCheckingAuth(false);
         return;
       }
 
       try {
-        const response = await authApi.getMe();
+        if (!pendingMeRequest) {
+          pendingMeRequest = authApi.getMe().finally(() => {
+            pendingMeRequest = null;
+          });
+        }
+        const response = await pendingMeRequest;
         if (response.data?.data) {
           dispatch(setUser(response.data.data));
         }
@@ -36,7 +44,7 @@ export function useAuth() {
     };
 
     fetchUser();
-  }, [dispatch]);
+  }, [dispatch, user]);
 
   const handleLogin = async (
     data: { email: string; password: string; loginAs?: 'USER' | 'ADMIN' },
